@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: springboot-backend
+
+server:
+    port: 8090
+
+python:
+  api:
+    url: http://localhost:5001/analyze

@@ -1,0 +1,112 @@
+<div class="posture-dashboard">
+  <!-- Upload Section -->
+  <div class="card glass-card upload-section">
+    <h2 class="card-title">📸 Upload Posture Image</h2>
+
+    <div
+      class="upload-dropzone"
+      (click)="fileInput.click()"
+      (dragover)="$event.preventDefault()"
+      (drop)="onFileDrop($event)"
+    >
+      <input
+        type="file"
+        #fileInput
+        hidden
+        (change)="onFileSelected($event)"
+        accept="image/png, image/jpeg"
+      />
+      <ng-container *ngIf="!imagePreview; else previewBlock">
+        <i class="upload-icon">📂</i>
+        <p><strong>Drag & Drop</strong> or click to browse</p>
+        <small>Side profile recommended for best analysis</small>
+      </ng-container>
+
+      <ng-template #previewBlock>
+        <div class="preview-container">
+          <img
+            [src]="result?.processed_image || imagePreview"
+            alt="Preview"
+            class="image-preview"
+          />
+          <button class="clear-btn" (click)="clearSelection()">×</button>
+        </div>
+      </ng-template>
+    </div>
+
+    <button class="action-btn glossy" (click)="onUpload()" [disabled]="!selectedFile || isLoading">
+      <span *ngIf="!isLoading">🚀 Analyze Posture</span>
+      <div *ngIf="isLoading" class="spinner"></div>
+    </button>
+  </div>
+
+  <!-- Result Section -->
+  <div class="card glass-card result-section" *ngIf="result && !isLoading">
+    <h2 class="card-title">📊 Posture Results</h2>
+
+    <div
+      class="score-chart-row"
+      [ngClass]="{
+        good: result.posture_score >= 80,
+        average: result.posture_score > 40 && result.posture_score < 80,
+        poor: result.posture_score <= 40
+      }"
+    >
+      <!-- Score Circle -->
+      <div class="score-panel">
+        <h3>Score</h3>
+        <div class="score-ring">
+          <svg viewBox="0 0 36 36">
+            <path
+              class="circle-bg"
+              d="M18 2.0845a15.9155 15.9155 0 0 1 0 31.831a15.9155 15.9155 0 0 1 0 -31.831"
+            />
+            <path
+              class="circle"
+              [attr.stroke-dasharray]="animatedScore + ',100'"
+              [ngStyle]="{
+                stroke:
+                  result.posture_score >= 80
+                    ? '#3cff8f'
+                    : result.posture_score > 40
+                    ? '#ffd74a'
+                    : '#ff4a4a'
+              }"
+              d="M18 2.0845a15.9155 15.9155 0 0 1 0 31.831a15.9155 15.9155 0 0 1 0 -31.831"
+            />
+          </svg>
+          <div class="score-inner">
+            <span class="score-value">{{ animatedScore | number:'1.0-0' }}</span>
+            <span class="score-label">Points</span>
+          </div>
+        </div>
+
+        <div class="score-info">
+          <p class="status">{{ result.status }}</p>
+          <p><strong>Body Angle:</strong> {{ (result.angle || result.primary_angle) | number:'1.0-1' }}°</p>
+          <p *ngIf="result.head_angle"><strong>Head Angle:</strong> {{ result.head_angle | number:'1.0-1' }}°</p>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-panel">
+        <h3>Activity Breakdown</h3>
+        <div class="chart-wrapper">
+          <canvas
+            baseChart
+            [data]="activityChartData"
+            [type]="activityChartType"
+            [options]="activityChartOptions"
+          ></canvas>
+        </div>
+        <button class="toggle-btn glossy" (click)="toggleChartType()">
+          {{ showDonut ? 'Switch to Pie' : 'Switch to Donut' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="errorMsg && !isLoading" class="error-card glass-card">
+    ⚠️ {{ errorMsg }}
+  </div>
+</div>
